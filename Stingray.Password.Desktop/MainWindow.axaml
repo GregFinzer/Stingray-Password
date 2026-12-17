@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Stingray.Password.Desktop"
+        x:Class="Stingray.Password.Desktop.MainWindow" x:DataType="local:MainViewModel"
+        Icon="Icon.png" Title="Stingray Password" Width="960" Height="768" MinWidth="805" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="ribbon" Padding="17,11">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <PathIcon Width="23" Height="26" Foreground="#205493"
+                  Data="M3,10 L3,7 A7,7 0 0 1 17,7 L17,10 H20 V25 H0 V10 Z M6,10 H14 V7 A4,4 0 0 0 6,7 Z M9,15 H11 V20 H9 Z"/>
+        <TextBlock Grid.Column="1" Text="Stingray Password" FontSize="22" FontWeight="SemiBold" Foreground="#15428B"/>
+        <Button Grid.Column="2" Content="Reset settings" Command="{Binding ResetCommand}" IsEnabled="{Binding IsReady}"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="402,*" Margin="12" ColumnSpacing="12" IsEnabled="{Binding IsReady}">
+      <Border Classes="panel">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Classes="ribbon"><TextBlock Classes="heading" Text="Password settings"/></Border>
+          <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="14,12" Spacing="7">
+              <Grid ColumnDefinitions="*,192">
+                <TextBlock Text="Word style"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.Styles}" SelectedIndex="{Binding Settings.StyleIndex, Mode=TwoWay}"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8" Margin="0,5,0,0">
+                <TextBlock Classes="heading" Text="Requirements"/>
+                <TextBlock Grid.Column="1" Text="Minimum" FontSize="13"/>
+                <TextBlock Grid.Column="2" Text="Maximum" FontSize="13"/>
+              </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+            <TextBlock Text="Length"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLength}" AutomationProperties.Name="Minimum Length"/>
+            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumLength}" AutomationProperties.Name="Maximum Length"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+            <TextBlock Text="Numbers"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumNumbers}" AutomationProperties.Name="Minimum Numbers"/>
+            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumNumbers}" AutomationProperties.Name="Maximum Numbers"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+            <TextBlock Text="Special characters"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumSpecials}" AutomationProperties.Name="Minimum Specials"/>
+            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumSpecials}" AutomationProperties.Name="Maximum Specials"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+            <TextBlock Text="Uppercase letters"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumUppercase}" AutomationProperties.Name="Minimum Uppercase"/>
+            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumUppercase}" AutomationProperties.Name="Maximum Uppercase"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+            <TextBlock Text="Lowercase letters"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLowercase}" AutomationProperties.Name="Minimum Lowercase"/>
+            <TextBlock Grid.Column="2" HorizontalAlignment="Center" Text="—"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8" IsEnabled="{Binding Settings.UsesWords}">
+            <TextBlock Text="Words"/>
+            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumWords}" AutomationProperties.Name="Minimum Words"/>
+            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumWords}" AutomationProperties.Name="Maximum Words"/>
+          </Grid>
+              <Border Height="1" Background="#C1D7F0" Margin="0,6"/>
+              <Grid ColumnDefinitions="*,170">
+                <TextBlock Text="Number position"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.PositionsList}" SelectedItem="{Binding Settings.NumberPosition, Mode=TwoWay}"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,170">
+                <TextBlock Text="Special character position"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.PositionsList}" SelectedItem="{Binding Settings.SpecialPosition, Mode=TwoWay}"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,170">
+                <TextBlock Text="Valid special characters"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.Symbols}"/>
+              </Grid>
+              <Border Height="1" Background="#C1D7F0" Margin="0,6"/>
+              <Grid ColumnDefinitions="*,100">
+                <TextBlock Text="Passwords to generate"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.Count}"/>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+          <Button Grid.Row="2" Classes="primary" Margin="14,6,14,14" HorizontalAlignment="Stretch"
+                  Command="{Binding GenerateCommand}" Content="Generate passwords"/>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+        <Border Classes="panel">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Classes="ribbon"><TextBlock Classes="heading" Text="Generated passwords"/></Border>
+            <TextBox Grid.Row="1" Margin="10,10,10,0" Text="{Binding Output, Mode=OneWay}"
+                     FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="15"
+                     IsReadOnly="True" AcceptsReturn="True" Padding="10" VerticalContentAlignment="Top"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     Watermark="Passwords will appear here"/>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="10" ColumnSpacing="8">
+              <TextBlock Text="{Binding Summary}" FontSize="13"/>
+              <Button Grid.Column="1" Command="{Binding ClearCommand}" Content="Clear"/>
+              <Button Grid.Column="2" Command="{Binding CopyCommand}" Content="Copy all" IsEnabled="{Binding HasOutput}"/>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Classes="panel">
+          <StackPanel>
+            <Border Classes="ribbon"><TextBlock Classes="heading" Text="Check a password"/></Border>
+            <Grid ColumnDefinitions="*,Auto" Margin="10" ColumnSpacing="8">
+              <TextBox PasswordChar="●" Text="{Binding Candidate}" Watermark="Test against current settings"/>
+              <Button Grid.Column="1" Content="Check" Command="{Binding CheckCommand}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Background="#EAF3FF" Padding="16,7" MinHeight="35">
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+    </Border>
+  </Grid>
+</Window>

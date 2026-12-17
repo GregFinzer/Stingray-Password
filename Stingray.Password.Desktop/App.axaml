@@ -1,0 +1,77 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Stingray.Password.Desktop.App" RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact"/>
+    <Style Selector="Window">
+      <Setter Property="Foreground" Value="#17365D"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Background" Value="#B7D2F2"/>
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#F2F7FE"/>
+      <Setter Property="BorderBrush" Value="#6F99C9"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.ribbon">
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#EDF5FF"/>
+          <GradientStop Offset="0.5" Color="#D6E8FD"/>
+          <GradientStop Offset="0.51" Color="#C4DDF9"/>
+          <GradientStop Offset="1" Color="#D4E6FC"/>
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#15428B"/>
+      <Setter Property="FontSize" Value="15"/>
+    </Style>
+    <Style Selector="TextBox, ComboBox, Button">
+      <Setter Property="BorderBrush" Value="#8AAACF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="Foreground" Value="#142F50"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="13,4"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="White"/>
+          <GradientStop Offset="1" Color="#D5E7FC"/>
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="BorderBrush" Value="#CD8C28"/>
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#FFF4CC"/>
+          <GradientStop Offset="0.49" Color="#FFE59A"/>
+          <GradientStop Offset="0.5" Color="#FFCA60"/>
+          <GradientStop Offset="1" Color="#FFE799"/>
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#FFECB5"/>
+      <Setter Property="BorderBrush" Value="#E6A23A"/>
+    </Style>
+  </Application.Styles>
+</Application>
