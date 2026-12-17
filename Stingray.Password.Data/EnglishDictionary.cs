@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 
 namespace Stingray.Password.Data;
 
@@ -24,7 +24,7 @@ public static class EnglishDictionary
         using Stream stream = Open(PopularResource);
         using var reader = new StreamReader(stream);
         string[] words = reader.ReadToEnd().Split('\n',
-            StringSplitOptions.RemoveEmptyEntries);
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.GroupBy(word => word.Length)
             .ToDictionary(group => group.Key, group => group.ToArray());
     }
