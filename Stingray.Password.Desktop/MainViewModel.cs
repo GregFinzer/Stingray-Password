@@ -1,3 +1,4 @@
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Stingray.Password.Core;
@@ -6,12 +7,42 @@ namespace Stingray.Password.Desktop;
 
 internal sealed partial class MainViewModel(Func<string, Task> copy) : ObservableObject
 {
+    private PasswordOptions _lastValid = new();
+
+    internal void Restore(Preferences preferences, bool failed)
+    {
+        IsDarkMode = preferences.IsDarkMode;
+        if (failed || OptionsValidator.Validate(preferences.Options).Length > 0)
+        {
+            Status = "Could not load saved settings. Using defaults.";
+            return;
+        }
+
+        _lastValid = preferences.Options;
+        Settings = new SettingsViewModel(_lastValid);
+    }
+
+    internal Preferences GetPreferences()
+    {
+        PasswordOptions current = Settings.Read();
+        return new Preferences
+        {
+            Options = OptionsValidator.Validate(current).Length == 0 ? current : _lastValid,
+            IsDarkMode = IsDarkMode
+        };
+    }
+
     [ObservableProperty] private SettingsViewModel _settings = new();
     [ObservableProperty] private string _output = string.Empty;
     [ObservableProperty] private string _status = string.Empty;
     [ObservableProperty] private string _candidate = string.Empty;
     [ObservableProperty] private string _summary = "No passwords generated";
     [ObservableProperty] private bool _isReady = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Theme))]
+    private bool _isDarkMode;
+
+    public ThemeVariant Theme => IsDarkMode ? ThemeVariant.Dark : ThemeVariant.Light;
 
     public bool HasOutput => Output.Length > 0;
 
@@ -30,6 +61,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
             return;
         }
 
+        _lastValid = options;
         IsReady = false;
         try
         {
@@ -74,7 +106,8 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private void Reset()
     {
-        Settings = new SettingsViewModel();
+        _lastValid = new PasswordOptions();
+        Settings = new SettingsViewModel(_lastValid);
         Status = "Default settings restored.";
     }
 

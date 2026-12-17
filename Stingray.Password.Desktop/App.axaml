@@ -1,46 +1,109 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Stingray.Password.Desktop.App" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowTextBrush" Color="#17365D"/>
+          <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#B7D2F2"/>
+          <SolidColorBrush x:Key="PanelSurfaceBrush" Color="#F2F7FE"/>
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#6F99C9"/>
+          <SolidColorBrush x:Key="HeadingBrush" Color="#15428B"/>
+          <SolidColorBrush x:Key="ControlBorderBrush" Color="#8AAACF"/>
+          <SolidColorBrush x:Key="FieldBrush" Color="White"/>
+          <SolidColorBrush x:Key="ControlTextBrush" Color="#142F50"/>
+          <SolidColorBrush x:Key="PrimaryBorderBrush" Color="#CD8C28"/>
+          <SolidColorBrush x:Key="HoverBrush" Color="#FFECB5"/>
+          <SolidColorBrush x:Key="HoverBorderBrush" Color="#E6A23A"/>
+          <SolidColorBrush x:Key="LockBrush" Color="#205493"/>
+          <SolidColorBrush x:Key="DividerBrush" Color="#C1D7F0"/>
+          <SolidColorBrush x:Key="StatusSurfaceBrush" Color="#EAF3FF"/>
+          <LinearGradientBrush x:Key="RibbonBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#EDF5FF"/>
+            <GradientStop Offset="0.5" Color="#D6E8FD"/>
+            <GradientStop Offset="0.51" Color="#C4DDF9"/>
+            <GradientStop Offset="1" Color="#D4E6FC"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="ButtonBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="White"/>
+            <GradientStop Offset="1" Color="#D5E7FC"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GenerateBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#FFF4CC"/>
+            <GradientStop Offset="0.49" Color="#FFE59A"/>
+            <GradientStop Offset="0.5" Color="#FFCA60"/>
+            <GradientStop Offset="1" Color="#FFE799"/>
+          </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowTextBrush" Color="#E4ECF8"/>
+          <SolidColorBrush x:Key="WindowSurfaceBrush" Color="#101723"/>
+          <SolidColorBrush x:Key="PanelSurfaceBrush" Color="#1B2636"/>
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#405874"/>
+          <SolidColorBrush x:Key="HeadingBrush" Color="#B6D9FF"/>
+          <SolidColorBrush x:Key="ControlBorderBrush" Color="#536B86"/>
+          <SolidColorBrush x:Key="FieldBrush" Color="#101925"/>
+          <SolidColorBrush x:Key="ControlTextBrush" Color="#F1F6FF"/>
+          <SolidColorBrush x:Key="PrimaryBorderBrush" Color="#6EB3F9"/>
+          <SolidColorBrush x:Key="HoverBrush" Color="#385375"/>
+          <SolidColorBrush x:Key="HoverBorderBrush" Color="#82BBFF"/>
+          <SolidColorBrush x:Key="LockBrush" Color="#92CAFF"/>
+          <SolidColorBrush x:Key="DividerBrush" Color="#384B63"/>
+          <SolidColorBrush x:Key="StatusSurfaceBrush" Color="#162131"/>
+          <LinearGradientBrush x:Key="RibbonBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#283C55"/>
+            <GradientStop Offset="0.5" Color="#24364C"/>
+            <GradientStop Offset="0.51" Color="#203147"/>
+            <GradientStop Offset="1" Color="#24354A"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="ButtonBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#344961"/>
+            <GradientStop Offset="1" Color="#263B53"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GenerateBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#256AA9"/>
+            <GradientStop Offset="0.49" Color="#215E97"/>
+            <GradientStop Offset="0.5" Color="#1D558D"/>
+            <GradientStop Offset="1" Color="#235E98"/>
+          </LinearGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme DensityStyle="Compact"/>
     <Style Selector="Window">
-      <Setter Property="Foreground" Value="#17365D"/>
+      <Setter Property="Foreground" Value="{DynamicResource WindowTextBrush}"/>
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Background" Value="#B7D2F2"/>
+      <Setter Property="Background" Value="{DynamicResource WindowSurfaceBrush}"/>
     </Style>
     <Style Selector="TextBlock">
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style Selector="Border.panel">
-      <Setter Property="Background" Value="#F2F7FE"/>
-      <Setter Property="BorderBrush" Value="#6F99C9"/>
+      <Setter Property="Background" Value="{DynamicResource PanelSurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="5"/>
       <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="Border.ribbon">
       <Setter Property="Padding" Value="12,7"/>
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#EDF5FF"/>
-          <GradientStop Offset="0.5" Color="#D6E8FD"/>
-          <GradientStop Offset="0.51" Color="#C4DDF9"/>
-          <GradientStop Offset="1" Color="#D4E6FC"/>
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource RibbonBrush}"/>
     </Style>
     <Style Selector="TextBlock.heading">
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="#15428B"/>
+      <Setter Property="Foreground" Value="{DynamicResource HeadingBrush}"/>
       <Setter Property="FontSize" Value="15"/>
     </Style>
     <Style Selector="TextBox, ComboBox, Button">
-      <Setter Property="BorderBrush" Value="#8AAACF"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="3"/>
-      <Setter Property="Background" Value="White"/>
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}"/>
       <Setter Property="MinHeight" Value="30"/>
-      <Setter Property="Foreground" Value="#142F50"/>
+      <Setter Property="Foreground" Value="{DynamicResource ControlTextBrush}"/>
     </Style>
     <Style Selector="ComboBox">
       <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -48,30 +111,18 @@
     <Style Selector="Button">
       <Setter Property="Padding" Value="13,4"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="White"/>
-          <GradientStop Offset="1" Color="#D5E7FC"/>
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource ButtonBrush}"/>
     </Style>
     <Style Selector="Button.primary">
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="16"/>
       <Setter Property="Height" Value="42"/>
-      <Setter Property="BorderBrush" Value="#CD8C28"/>
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#FFF4CC"/>
-          <GradientStop Offset="0.49" Color="#FFE59A"/>
-          <GradientStop Offset="0.5" Color="#FFCA60"/>
-          <GradientStop Offset="1" Color="#FFE799"/>
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorderBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource GenerateBrush}"/>
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#FFECB5"/>
-      <Setter Property="BorderBrush" Value="#E6A23A"/>
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}"/>
     </Style>
   </Application.Styles>
 </Application>

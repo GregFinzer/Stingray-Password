@@ -3,14 +3,16 @@
         xmlns:local="using:Stingray.Password.Desktop"
         x:Class="Stingray.Password.Desktop.MainWindow" x:DataType="local:MainViewModel"
         Icon="Icon.png" Title="Stingray Password" Width="960" Height="768" MinWidth="805" MinHeight="560"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen" RequestedThemeVariant="{Binding Theme}">
   <Grid RowDefinitions="Auto,*,Auto">
     <Border Classes="ribbon" Padding="17,11">
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-        <PathIcon Width="23" Height="26" Foreground="#205493"
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <PathIcon Width="23" Height="26" Foreground="{DynamicResource LockBrush}"
                   Data="M3,10 L3,7 A7,7 0 0 1 17,7 L17,10 H20 V25 H0 V10 Z M6,10 H14 V7 A4,4 0 0 0 6,7 Z M9,15 H11 V20 H9 Z"/>
-        <TextBlock Grid.Column="1" Text="Stingray Password" FontSize="22" FontWeight="SemiBold" Foreground="#15428B"/>
-        <Button Grid.Column="2" Content="Reset settings" Command="{Binding ResetCommand}" IsEnabled="{Binding IsReady}"/>
+        <TextBlock Grid.Column="1" Text="Stingray Password" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/>
+        <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
+                      OffContent="Dark mode" OnContent="Dark mode" AutomationProperties.Name="Dark mode"/>
+        <Button Grid.Column="3" Content="Reset settings" Command="{Binding ResetCommand}" IsEnabled="{Binding IsReady}"/>
       </Grid>
     </Border>
     <Grid Grid.Row="1" ColumnDefinitions="402,*" Margin="12" ColumnSpacing="12" IsEnabled="{Binding IsReady}">
@@ -28,37 +30,37 @@
                 <TextBlock Grid.Column="1" Text="Minimum" FontSize="13"/>
                 <TextBlock Grid.Column="2" Text="Maximum" FontSize="13"/>
               </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
-            <TextBlock Text="Length"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLength}" AutomationProperties.Name="Minimum Length"/>
-            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumLength}" AutomationProperties.Name="Maximum Length"/>
-          </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
-            <TextBlock Text="Numbers"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumNumbers}" AutomationProperties.Name="Minimum Numbers"/>
-            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumNumbers}" AutomationProperties.Name="Maximum Numbers"/>
-          </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
-            <TextBlock Text="Special characters"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumSpecials}" AutomationProperties.Name="Minimum Specials"/>
-            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumSpecials}" AutomationProperties.Name="Maximum Specials"/>
-          </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
-            <TextBlock Text="Uppercase letters"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumUppercase}" AutomationProperties.Name="Minimum Uppercase"/>
-            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumUppercase}" AutomationProperties.Name="Maximum Uppercase"/>
-          </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
-            <TextBlock Text="Lowercase letters"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLowercase}" AutomationProperties.Name="Minimum Lowercase"/>
-            <TextBlock Grid.Column="2" HorizontalAlignment="Center" Text="—"/>
-          </Grid>
-          <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8" IsEnabled="{Binding Settings.UsesWords}">
-            <TextBlock Text="Words"/>
-            <TextBox Grid.Column="1" Text="{Binding Settings.MinimumWords}" AutomationProperties.Name="Minimum Words"/>
-            <TextBox Grid.Column="2" Text="{Binding Settings.MaximumWords}" AutomationProperties.Name="Maximum Words"/>
-          </Grid>
-              <Border Height="1" Background="#C1D7F0" Margin="0,6"/>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+                <TextBlock Text="Length"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLength}" AutomationProperties.Name="Minimum Length"/>
+                <TextBox Grid.Column="2" Text="{Binding Settings.MaximumLength}" AutomationProperties.Name="Maximum Length"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+                <TextBlock Text="Numbers"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumNumbers}" AutomationProperties.Name="Minimum Numbers"/>
+                <TextBox Grid.Column="2" Text="{Binding Settings.MaximumNumbers}" AutomationProperties.Name="Maximum Numbers"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+                <TextBlock Text="Special characters"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumSpecials}" AutomationProperties.Name="Minimum Specials"/>
+                <TextBox Grid.Column="2" Text="{Binding Settings.MaximumSpecials}" AutomationProperties.Name="Maximum Specials"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+                <TextBlock Text="Uppercase letters"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumUppercase}" AutomationProperties.Name="Minimum Uppercase"/>
+                <TextBox Grid.Column="2" Text="{Binding Settings.MaximumUppercase}" AutomationProperties.Name="Maximum Uppercase"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8">
+                <TextBlock Text="Lowercase letters"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumLowercase}" AutomationProperties.Name="Minimum Lowercase"/>
+                <TextBlock Grid.Column="2" HorizontalAlignment="Center" Text="—"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,75,75" ColumnSpacing="8" IsEnabled="{Binding Settings.UsesWords}">
+                <TextBlock Text="Words"/>
+                <TextBox Grid.Column="1" Text="{Binding Settings.MinimumWords}" AutomationProperties.Name="Minimum Words"/>
+                <TextBox Grid.Column="2" Text="{Binding Settings.MaximumWords}" AutomationProperties.Name="Maximum Words"/>
+              </Grid>
+              <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,6"/>
               <Grid ColumnDefinitions="*,170">
                 <TextBlock Text="Number position"/>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Settings.PositionsList}" SelectedItem="{Binding Settings.NumberPosition, Mode=TwoWay}"/>
@@ -71,7 +73,7 @@
                 <TextBlock Text="Valid special characters"/>
                 <TextBox Grid.Column="1" Text="{Binding Settings.Symbols}"/>
               </Grid>
-              <Border Height="1" Background="#C1D7F0" Margin="0,6"/>
+              <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,6"/>
               <Grid ColumnDefinitions="*,100">
                 <TextBlock Text="Passwords to generate"/>
                 <TextBox Grid.Column="1" Text="{Binding Settings.Count}"/>
@@ -109,7 +111,7 @@
         </Border>
       </Grid>
     </Grid>
-    <Border Grid.Row="2" Background="#EAF3FF" Padding="16,7" MinHeight="35">
+    <Border Grid.Row="2" Background="{DynamicResource StatusSurfaceBrush}" Padding="16,7" MinHeight="35">
       <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold"/>
     </Border>
   </Grid>

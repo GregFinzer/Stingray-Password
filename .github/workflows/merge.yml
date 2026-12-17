@@ -1,0 +1,13 @@
+name: Merge
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/build-and-test.yml

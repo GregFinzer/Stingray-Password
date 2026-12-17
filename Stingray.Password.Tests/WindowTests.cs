@@ -24,7 +24,7 @@ public class WindowTests
     [AvaloniaFact]
     public async Task GeneratesDefaultBatchAndClearsOutput()
     {
-        var window = new MainWindow();
+        var window = new MainWindow(null);
         window.Show();
         try
         {
@@ -46,7 +46,7 @@ public class WindowTests
     [AvaloniaFact]
     public async Task InvalidTextShowsFeedbackInsteadOfUsingLastValidNumber()
     {
-        var window = new MainWindow();
+        var window = new MainWindow(null);
         window.Show();
         try
         {

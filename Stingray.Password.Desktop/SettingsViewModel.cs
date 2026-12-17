@@ -4,46 +4,46 @@ using Stingray.Password.Core;
 
 namespace Stingray.Password.Desktop;
 
-internal sealed partial class SettingsViewModel : ObservableObject
+internal sealed partial class SettingsViewModel(PasswordOptions options) : ObservableObject
 {
-    private static readonly PasswordOptions Defaults = new();
+    public SettingsViewModel() : this(new PasswordOptions()) { }
 
     public string[] Styles { get; } = ["Popular Words", "Readable Nonsense", "Unreadable"];
     public Positions[] PositionsList { get; } = Enum.GetValues<Positions>();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UsesWords))]
-    private int _styleIndex = (int)Defaults.Style;
+    private int _styleIndex = (int)options.Style;
 
     public bool UsesWords => StyleIndex != (int)WordStyles.Unreadable;
-    public Positions NumberPosition { get; set; } = Defaults.NumberPosition;
-    public Positions SpecialPosition { get; set; } = Defaults.SpecialPosition;
+    public Positions NumberPosition { get; set; } = options.NumberPosition;
+    public Positions SpecialPosition { get; set; } = options.SpecialPosition;
     public string Symbols { get; set; } =
-        Defaults.Symbols;
+        options.Symbols;
     public string MinimumLength { get; set; } =
-        Defaults.Length.Minimum.ToString(CultureInfo.InvariantCulture);
+        options.Length.Minimum.ToString(CultureInfo.InvariantCulture);
     public string MaximumLength { get; set; } =
-        Defaults.Length.Maximum.ToString(CultureInfo.InvariantCulture);
+        options.Length.Maximum.ToString(CultureInfo.InvariantCulture);
     public string MinimumNumbers { get; set; } =
-        Defaults.Numbers.Minimum.ToString(CultureInfo.InvariantCulture);
+        options.Numbers.Minimum.ToString(CultureInfo.InvariantCulture);
     public string MaximumNumbers { get; set; } =
-        Defaults.Numbers.Maximum.ToString(CultureInfo.InvariantCulture);
+        options.Numbers.Maximum.ToString(CultureInfo.InvariantCulture);
     public string MinimumSpecials { get; set; } =
-        Defaults.Specials.Minimum.ToString(CultureInfo.InvariantCulture);
+        options.Specials.Minimum.ToString(CultureInfo.InvariantCulture);
     public string MaximumSpecials { get; set; } =
-        Defaults.Specials.Maximum.ToString(CultureInfo.InvariantCulture);
+        options.Specials.Maximum.ToString(CultureInfo.InvariantCulture);
     public string MinimumUppercase { get; set; } =
-        Defaults.Uppercase.Minimum.ToString(CultureInfo.InvariantCulture);
+        options.Uppercase.Minimum.ToString(CultureInfo.InvariantCulture);
     public string MaximumUppercase { get; set; } =
-        Defaults.Uppercase.Maximum.ToString(CultureInfo.InvariantCulture);
+        options.Uppercase.Maximum.ToString(CultureInfo.InvariantCulture);
     public string MinimumLowercase { get; set; } =
-        Defaults.MinimumLowercase.ToString(CultureInfo.InvariantCulture);
+        options.MinimumLowercase.ToString(CultureInfo.InvariantCulture);
     public string MinimumWords { get; set; } =
-        Defaults.Words.Minimum.ToString(CultureInfo.InvariantCulture);
+        options.Words.Minimum.ToString(CultureInfo.InvariantCulture);
     public string MaximumWords { get; set; } =
-        Defaults.Words.Maximum.ToString(CultureInfo.InvariantCulture);
+        options.Words.Maximum.ToString(CultureInfo.InvariantCulture);
     public string Count { get; set; } =
-        Defaults.Count.ToString(CultureInfo.InvariantCulture);
+        options.Count.ToString(CultureInfo.InvariantCulture);
 
     internal PasswordOptions Read() => new()
     {
@@ -56,9 +56,21 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Specials = Range(MinimumSpecials, MaximumSpecials),
         Uppercase = Range(MinimumUppercase, MaximumUppercase),
         MinimumLowercase = Parse(MinimumLowercase),
-        Words = UsesWords ? Range(MinimumWords, MaximumWords) : default,
+        Words = ReadWords(),
         Count = Parse(Count)
     };
+
+    private Limits ReadWords()
+    {
+        Limits words = Range(MinimumWords, MaximumWords);
+        if (!UsesWords && (words.Minimum < 1 || words.Maximum < words.Minimum
+            || words.Maximum > PasswordOptions.LengthLimit))
+        {
+            return new PasswordOptions().Words;
+        }
+
+        return words;
+    }
 
     private static Limits Range(string minimum, string maximum) =>
         new(Parse(minimum), Parse(maximum));
