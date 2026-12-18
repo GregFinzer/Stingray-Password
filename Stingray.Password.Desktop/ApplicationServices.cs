@@ -14,12 +14,12 @@ internal static class ApplicationServices
     internal static void ConfigureLogging()
     {
         Directory.CreateDirectory(LogDirectory);
-        Log.Logger = new LoggerConfiguration()
+        var configuration = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .WriteTo.Console()
             .WriteTo.File(Path.Combine(LogDirectory, "password-.log"), rollingInterval: RollingInterval.Day,
-                retainedFileCountLimit: 5)
-            .CreateLogger();
+                retainedFileCountLimit: 5);
+        if (IdeConsole.Enabled) configuration.WriteTo.Console();
+        Log.Logger = configuration.CreateLogger();
     }
 
     internal static string LatestLog() =>

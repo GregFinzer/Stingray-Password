@@ -24,10 +24,12 @@ internal static class Program
         };
         try
         {
+            IdeConsole.Show();
             try { ApplicationServices.ConfigureLogging(); }
             catch (Exception error)
             {
-                Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
+                if (IdeConsole.Enabled)
+                    Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
                 LoggingError = Diagnostics.Capture(error, "Configuring file logging");
             }
             Diagnostics.Record($"Starting {ApplicationServices.Name} {ApplicationServices.Version}");
