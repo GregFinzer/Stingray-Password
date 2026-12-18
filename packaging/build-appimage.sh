@@ -13,7 +13,7 @@ if [[ ! -f "$runtime" ]]; then
 fi
 echo "$checksum  $runtime" | sha256sum --check
 dotnet publish Stingray.Password.Desktop -c Release -r linux-x64 --self-contained \
-    -p:DebugType=None -m:1 -o "$app" "$@"
+    -m:1 -o "$app" "$@"
 cp packaging/stingray-password.desktop "$app/"
 cp Stingray.Password.Desktop/Icon.png "$app/stingray-password.png"
 ln -s stingray-password.png "$app/.DirIcon"

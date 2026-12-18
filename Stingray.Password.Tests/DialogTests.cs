@@ -58,15 +58,16 @@ public class DialogTests
     public void ErrorDetailsIncludeEnvironmentAndInnerException()
     {
         Exception error;
-        try { throw new InvalidOperationException("outer", new ArgumentException("inner")); }
+        try { throw new InvalidOperationException("outer", new ArgumentException("Expected a settings object.")); }
         catch (Exception caught) { error = caught; }
-        string details = ApplicationServices.ErrorDetails(error);
+        string details = ErrorReport.Build(Diagnostics.Capture(error, "Test"), null);
         Assert.Contains(ApplicationServices.Name, details);
         Assert.Contains(ApplicationServices.Version, details);
         Assert.Contains("Operating system version:", details);
         Assert.Contains("Culture:", details);
         Assert.Contains("System.InvalidOperationException", details);
-        Assert.Contains("System.ArgumentException: inner", details);
+        Assert.Contains("System.ArgumentException", details);
+        Assert.Contains("Exception Message: Expected a settings object.", details);
         Assert.Contains(nameof(ErrorDetailsIncludeEnvironmentAndInnerException), details);
     }
 }

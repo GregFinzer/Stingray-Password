@@ -67,7 +67,17 @@ The self-contained builds in `artifacts/` include the .NET runtime.
   locally. **Clear** empties the displayed results and checker input.
   **Copy all** writes to the system clipboard, which may retain history.
 
+## Report a problem
+
+Use **Show Details** in the error dialog to review the Markdown report.
+Remove any sensitive information before sharing it. **Copy Error Report** and
+**Save Error Report** use the same report. **Report Issue on GitHub** opens
+the [issue chooser](https://github.com/GregFinzer/Stingray-Password/issues/new/choose)
+without sending diagnostic data. For vulnerabilities, see [SECURITY.md](SECURITY.md).
+
 ## Develop
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Install the .NET 10 SDK. From the repository root run
 

@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
-using System.Runtime.InteropServices;
 using Serilog;
 
 namespace Stingray.Password.Desktop;
@@ -24,12 +22,10 @@ internal static class ApplicationServices
             .CreateLogger();
     }
 
-    internal static string ErrorDetails(Exception exception) =>
-        $"{Name}{Environment.NewLine}Version: {Version}{Environment.NewLine}" +
-        $"Operating system: {RuntimeInformation.OSDescription}{Environment.NewLine}" +
-        $"Operating system version: {Environment.OSVersion.VersionString}{Environment.NewLine}" +
-        $"Culture: {CultureInfo.CurrentCulture.Name}{Environment.NewLine}" +
-        $"Exception type: {exception.GetType().FullName}{Environment.NewLine}{Environment.NewLine}{exception}";
+    internal static string LatestLog() =>
+        new DirectoryInfo(LogDirectory).GetFiles("password-*.log")
+            .OrderByDescending(file => file.LastWriteTimeUtc).FirstOrDefault()?.FullName
+            ?? throw new FileNotFoundException();
 
     internal static void Open(string target)
     {

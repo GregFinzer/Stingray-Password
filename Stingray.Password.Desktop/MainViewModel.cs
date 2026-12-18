@@ -2,11 +2,11 @@ using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Stingray.Password.Core;
-using Serilog;
+using Serilog.Events;
 
 namespace Stingray.Password.Desktop;
 
-internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exception> reportError) : ObservableObject
+internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Incident> reportError) : ObservableObject
 {
     private PasswordOptions _lastValid = new();
 
@@ -15,6 +15,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
         IsDarkMode = preferences.IsDarkMode;
         if (failed || OptionsValidator.Validate(preferences.Options).Length > 0)
         {
+            Diagnostics.Record("Preferences rejected", LogEventLevel.Warning);
             Status = "Could not load saved settings. Using defaults.";
             return;
         }
@@ -45,6 +46,8 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
 
     public ThemeVariant Theme => IsDarkMode ? ThemeVariant.Dark : ThemeVariant.Light;
 
+    partial void OnIsDarkModeChanged(bool value) => Diagnostics.Record("Theme changed");
+
     public bool HasOutput => Output.Length > 0;
 
     partial void OnOutputChanged(string value) =>
@@ -53,29 +56,34 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
     [RelayCommand]
     private async Task GenerateAsync()
     {
-        Log.Information("Generating passwords");
-        PasswordOptions options = Settings.Read();
-        Status = OptionsValidator.Validate(options);
-        if (Status.Length > 0)
-        {
-            Output = string.Empty;
-            Summary = "Check settings";
-            return;
-        }
-
-        _lastValid = options;
-        IsReady = false;
+        Diagnostics.Record(nameof(GenerateCommand));
         try
         {
+            PasswordOptions options = Settings.Read();
+            Status = OptionsValidator.Validate(options);
+            if (Status.Length > 0)
+            {
+                Diagnostics.Record("Invalid settings", LogEventLevel.Warning);
+                Output = string.Empty;
+                Summary = "Check settings";
+                return;
+            }
+
+            _lastValid = options;
+            IsReady = false;
             Summary = "Generating…";
-            Output = await Task.Run(() => GenerateText(options));
+            var result = await Task.Run(() => GenerateText(options));
+            if (result.Failure != null)
+            {
+                GenerationFailed(result.Failure);
+                return;
+            }
+            Output = result.Text;
             Summary = options.Count == 1 ? "1 password" : $"{options.Count:N0} passwords";
         }
         catch (Exception exception)
         {
-            reportError(exception);
-            Clear();
-            Status = "Could not generate passwords. Please check the settings.";
+            GenerationFailed(Diagnostics.Capture(exception, nameof(GenerateCommand)));
         }
         finally
         {
@@ -83,16 +91,31 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
         }
     }
 
-    private static string GenerateText(PasswordOptions options)
+    private void GenerationFailed(Incident failure)
     {
-        string[] passwords = PasswordGenerator.Generate(options);
-        return string.Join(Environment.NewLine, passwords);
+        reportError(failure);
+        Clear();
+        Status = "Could not generate passwords. Please check the settings.";
+    }
+
+    private static (string Text, Incident? Failure) GenerateText(PasswordOptions options)
+    {
+        Diagnostics.Record("Generation worker started", activity: false);
+        try
+        {
+            string[] passwords = PasswordGenerator.Generate(options);
+            return (string.Join(Environment.NewLine, passwords), null);
+        }
+        catch (Exception exception)
+        {
+            return ("", Diagnostics.Capture(exception, nameof(GenerateCommand)));
+        }
     }
 
     [RelayCommand]
     private void Check()
     {
-        Log.Information("Checking password");
+        Diagnostics.Record(nameof(CheckCommand));
         string message = PasswordValidator.Validate(Candidate, Settings.Read());
         Status = message.Length == 0 ? "Password matches the current settings." : message;
     }
@@ -100,7 +123,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
     [RelayCommand]
     private void Clear()
     {
-        Log.Information("Clearing generated passwords");
+        Diagnostics.Record(nameof(ClearCommand));
         Output = string.Empty;
         Candidate = string.Empty;
         Summary = "No passwords generated";
@@ -110,7 +133,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
     [RelayCommand]
     private void Reset()
     {
-        Log.Information("Resetting settings");
+        Diagnostics.Record(nameof(ResetCommand));
         _lastValid = new PasswordOptions();
         Settings = new SettingsViewModel(_lastValid);
         Status = "Default settings restored.";
@@ -119,7 +142,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
     [RelayCommand]
     private async Task CopyAsync()
     {
-        Log.Information("Copying generated passwords");
+        Diagnostics.Record(nameof(CopyCommand));
         try
         {
             await copy(Output);
@@ -127,7 +150,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exce
         }
         catch (Exception exception)
         {
-            reportError(exception);
+            reportError(Diagnostics.Capture(exception, nameof(CopyCommand)));
             Status = "Cannot access the clipboard. Select the text and copy manually.";
         }
     }

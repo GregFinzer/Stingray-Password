@@ -18,7 +18,7 @@ for target in win-x64 osx-arm64 osx-x64; do
     fi
 
     dotnet publish Stingray.Password.Desktop --no-restore -c Release \
-        -r "$target" --self-contained -p:DebugType=None -m:1 -o "$output"
+        -r "$target" --self-contained -m:1 -o "$output"
     if [[ "$target" == osx-* ]]; then
         chmod +x "$output/Stingray.Password.Desktop"
     fi

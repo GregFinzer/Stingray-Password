@@ -1,5 +1,5 @@
-using Avalonia.Controls;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -10,31 +10,39 @@ namespace Stingray.Password.Desktop;
 
 internal static class Program
 {
-    internal static Exception? LoggingError { get; private set; }
+    internal static Incident? LoggingError { get; private set; }
 
     [STAThread]
     public static void Main(string[] args)
     {
+        Diagnostics.Uptime.Restart();
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is not Exception error) return;
+            if (args.IsTerminating) Diagnostics.LogFatalOnce(error, "Unhandled application exception");
+            else Diagnostics.Capture(error, "Unhandled application exception");
+        };
         try
         {
             try { ApplicationServices.ConfigureLogging(); }
             catch (Exception error)
             {
-                LoggingError = error;
                 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
-                Log.Error(error, "Could not configure file logging");
+                LoggingError = Diagnostics.Capture(error, "Configuring file logging");
             }
-            Log.Information("Starting {Application} {Version}", ApplicationServices.Name, ApplicationServices.Version);
-            AppBuilder.Configure<App>().UsePlatformDetect()
-                .StartWithClassicDesktopLifetime(args);
+            Diagnostics.Record($"Starting {ApplicationServices.Name} {ApplicationServices.Version}");
+            AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
         }
         catch (Exception error)
         {
-            Log.Fatal(error, "Application startup failed");
-            Console.Error.WriteLine(error);
+            Diagnostics.LogFatalOnce(error, "Application startup or lifetime");
             throw;
         }
-        finally { Log.CloseAndFlush(); }
+        finally
+        {
+            Diagnostics.Record("Application shutdown");
+            Log.CloseAndFlush();
+        }
     }
 }
 
@@ -48,25 +56,22 @@ public partial class App : Application
         {
             Dispatcher.UIThread.UnhandledException += (_, args) =>
             {
-                Log.Error(args.Exception, "Unhandled UI exception");
-                if (desktop.MainWindow is MainWindow window)
-                {
-                    args.Handled = true;
-                    window.ReportError(args.Exception);
-                }
+                // Unknown dispatcher failures are unsafe to resume. Leave Handled false.
+                Diagnostics.LogFatalOnce(args.Exception, "Unhandled UI exception");
             };
             TaskScheduler.UnobservedTaskException += (_, args) =>
             {
-                Log.Error(args.Exception, "Unobserved task exception");
-                Dispatcher.UIThread.Post(() =>
+                var incident = Diagnostics.Capture(args.Exception, "Unobserved task");
+                Dispatcher.UIThread.Post(async () =>
                 {
-                    if (desktop.MainWindow is MainWindow window) window.ReportError(args.Exception);
+                    if (desktop.MainWindow is MainWindow { IsVisible: true } window)
+                        await window.ShowErrorAsync(incident);
                 });
                 args.SetObserved();
             };
             desktop.MainWindow = CreateWindow();
             if (Program.LoggingError is { } loggingError && desktop.MainWindow is MainWindow window)
-                window.Opened += (_, _) => window.ReportError(loggingError);
+                window.Opened += async (_, _) => await window.ShowErrorAsync(loggingError);
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -76,12 +81,13 @@ public partial class App : Application
     {
         try
         {
+            Diagnostics.Record("Loading dictionaries");
             _ = EnglishDictionary.Contains("apple");
             return new MainWindow();
         }
         catch (Exception exception)
         {
-            Log.Error(exception, "Could not load application resources");
+            var incident = Diagnostics.Capture(exception, "Loading application resources", fatal: true);
             var fallback = new Window
             {
                 Title = ApplicationServices.Name,
@@ -91,15 +97,8 @@ public partial class App : Application
             };
             fallback.Opened += async (_, _) =>
             {
-                try
-                {
-                    await new ErrorDialog(exception, target =>
-                    {
-                        try { ApplicationServices.Open(target); }
-                        catch (Exception error) { Log.Error(error, "Could not open link"); }
-                    }).ShowDialog(fallback);
-                }
-                catch (Exception error) { Log.Error(error, "Could not display error dialog"); }
+                await ErrorDialog.ShowAsync(fallback, incident);
+                fallback.Close();
             };
             return fallback;
         }
