@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/build-and-test.yml
+
+  package:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools zip
+      - name: Build self-contained packages
+        run: packaging/build-releases.sh
+      - name: Generate SHA-256 checksums
+        working-directory: artifacts
+        run: |
+          sha256sum Stingray-Password-x86_64.AppImage \
+            Stingray-Password-win-x64.zip \
+            Stingray-Password-osx-x64.zip \
+            Stingray-Password-osx-arm64.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/
+          compression-level: 0
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+      - name: Publish GitHub Release
+        working-directory: artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes --title "Stingray Password $GITHUB_REF_NAME" \
+            *.AppImage *.zip SHA256SUMS
