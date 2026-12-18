@@ -2,10 +2,11 @@ using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Stingray.Password.Core;
+using Serilog;
 
 namespace Stingray.Password.Desktop;
 
-internal sealed partial class MainViewModel(Func<string, Task> copy) : ObservableObject
+internal sealed partial class MainViewModel(Func<string, Task> copy, Action<Exception> reportError) : ObservableObject
 {
     private PasswordOptions _lastValid = new();
 
@@ -52,6 +53,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private async Task GenerateAsync()
     {
+        Log.Information("Generating passwords");
         PasswordOptions options = Settings.Read();
         Status = OptionsValidator.Validate(options);
         if (Status.Length > 0)
@@ -71,7 +73,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine(exception);
+            reportError(exception);
             Clear();
             Status = "Could not generate passwords. Please check the settings.";
         }
@@ -90,6 +92,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private void Check()
     {
+        Log.Information("Checking password");
         string message = PasswordValidator.Validate(Candidate, Settings.Read());
         Status = message.Length == 0 ? "Password matches the current settings." : message;
     }
@@ -97,6 +100,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private void Clear()
     {
+        Log.Information("Clearing generated passwords");
         Output = string.Empty;
         Candidate = string.Empty;
         Summary = "No passwords generated";
@@ -106,6 +110,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private void Reset()
     {
+        Log.Information("Resetting settings");
         _lastValid = new PasswordOptions();
         Settings = new SettingsViewModel(_lastValid);
         Status = "Default settings restored.";
@@ -114,6 +119,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
     [RelayCommand]
     private async Task CopyAsync()
     {
+        Log.Information("Copying generated passwords");
         try
         {
             await copy(Output);
@@ -121,7 +127,7 @@ internal sealed partial class MainViewModel(Func<string, Task> copy) : Observabl
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine(exception);
+            reportError(exception);
             Status = "Cannot access the clipboard. Select the text and copy manually.";
         }
     }

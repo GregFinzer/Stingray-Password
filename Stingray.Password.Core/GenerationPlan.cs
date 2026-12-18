@@ -7,8 +7,15 @@ internal readonly record struct GenerationPlan(int Words, Limits Letters)
     internal const int LongestNonsense = 16;
 
     internal static int MaximumWordLength(WordStyles style) =>
-        style == WordStyles.PopularWords
-            ? EnglishDictionary.LongestWord : LongestNonsense;
+        style switch
+        {
+            WordStyles.PopularWords => EnglishDictionary.LongestWord,
+            WordStyles.AllWords => EnglishDictionary.LongestEnglishWord,
+            _ => LongestNonsense
+        };
+
+    internal int PickLetters(WordStyles style) => style == WordStyles.AllWords
+        ? EnglishWordLengths.PickTotal(Words, Letters) : Letters.Pick();
 
     internal static GenerationPlan[] Find(PasswordOptions options)
     {
@@ -24,10 +31,10 @@ internal readonly record struct GenerationPlan(int Words, Limits Letters)
         int longest = MaximumWordLength(options.Style);
         for (int count = words.Minimum; count <= words.Maximum; count++)
         {
-            int minimum = Math.Max(count * EnglishDictionary.ShortestWord,
+            int minimum = Math.Max(count * (options.Style == WordStyles.AllWords ? 1 : EnglishDictionary.ShortestWord),
                 count + options.MinimumLowercase);
             Limits possible = letters.Intersect(minimum, count * longest);
-            if (!possible.IsEmpty)
+            if (!possible.IsEmpty && (options.Style != WordStyles.AllWords || EnglishWordLengths.HasTotal(count, possible)))
             {
                 plans.Add(new GenerationPlan(count, possible));
             }

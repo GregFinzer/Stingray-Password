@@ -119,6 +119,11 @@ public static class PasswordValidator
             return EnglishDictionary.OfLength(word.Length).Contains(word);
         }
 
+        if (style == WordStyles.AllWords)
+        {
+            return EnglishDictionary.Contains(word);
+        }
+
         return word.Length is >= EnglishDictionary.ShortestWord
             and <= GenerationPlan.LongestNonsense
             && LetterGenerator.IsPronounceable(word)

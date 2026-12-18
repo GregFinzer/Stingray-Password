@@ -4,8 +4,26 @@
         x:Class="Stingray.Password.Desktop.MainWindow" x:DataType="local:MainViewModel"
         Icon="Icon.png" Title="Stingray Password" Width="960" Height="768" MinWidth="805" MinHeight="560"
         WindowStartupLocation="CenterScreen" RequestedThemeVariant="{Binding Theme}">
-  <Grid RowDefinitions="Auto,*,Auto">
-    <Border Classes="ribbon" Padding="17,11">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Menu Grid.Row="0">
+      <MenuItem Header="_File">
+        <MenuItem Header="Exit" Click="ExitClicked">
+          <MenuItem.Icon><PathIcon Data="M2,2 H14 V5 H12 V4 H4 V16 H12 V15 H14 V18 H2 Z M10,7 L15,10 L10,13 V11 H6 V9 H10 Z"/></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="About" Click="AboutClicked">
+          <MenuItem.Icon><PathIcon Data="M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 Z M9,5 H11 V7 H9 Z M9,9 H11 V15 H9 Z"/></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="Help" Click="HelpClicked">
+          <MenuItem.Icon><PathIcon Data="M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 Z M6,7 Q6,3 10,3 Q15,3 15,7 Q15,9 12,11 L11,13 H9 V11 Q9,10 11,8 Q13,6 10,5 Q8,5 8,7 Z M9,15 H11 V17 H9 Z"/></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="View Log Files" Click="LogsClicked">
+          <MenuItem.Icon><PathIcon Data="M5,1 H14 L19,6 V15 H17 V7 H13 V3 H7 V4 H5 Z M1,5 H10 L15,10 V19 H1 Z M3,7 V17 H13 V11 H9 V7 Z"/></MenuItem.Icon>
+        </MenuItem>
+      </MenuItem>
+    </Menu>
+    <Border Grid.Row="1" Classes="ribbon" Padding="17,11">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
         <PathIcon Width="23" Height="26" Foreground="{DynamicResource LockBrush}"
                   Data="M3,10 L3,7 A7,7 0 0 1 17,7 L17,10 H20 V25 H0 V10 Z M6,10 H14 V7 A4,4 0 0 0 6,7 Z M9,15 H11 V20 H9 Z"/>
@@ -15,7 +33,7 @@
         <Button Grid.Column="3" Content="Reset settings" Command="{Binding ResetCommand}" IsEnabled="{Binding IsReady}"/>
       </Grid>
     </Border>
-    <Grid Grid.Row="1" ColumnDefinitions="402,*" Margin="12" ColumnSpacing="12" IsEnabled="{Binding IsReady}">
+    <Grid Grid.Row="2" ColumnDefinitions="402,*" Margin="12" ColumnSpacing="12" IsEnabled="{Binding IsReady}">
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto">
           <Border Classes="ribbon"><TextBlock Classes="heading" Text="Password settings"/></Border>
@@ -81,7 +99,7 @@
             </StackPanel>
           </ScrollViewer>
           <Button Grid.Row="2" Classes="primary" Margin="14,6,14,14" HorizontalAlignment="Stretch"
-                  Command="{Binding GenerateCommand}" Content="Generate passwords"/>
+                  Command="{Binding GenerateCommand}" Content="Generate Passwords"/>
         </Grid>
       </Border>
       <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
@@ -111,7 +129,7 @@
         </Border>
       </Grid>
     </Grid>
-    <Border Grid.Row="2" Background="{DynamicResource StatusSurfaceBrush}" Padding="16,7" MinHeight="35">
+    <Border Grid.Row="3" Background="{DynamicResource StatusSurfaceBrush}" Padding="16,7" MinHeight="35">
       <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold"/>
     </Border>
   </Grid>

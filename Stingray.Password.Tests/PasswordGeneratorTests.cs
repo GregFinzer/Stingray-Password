@@ -118,4 +118,68 @@ public class PasswordGeneratorTests
             Assert.False(EnglishDictionary.Contains(password));
         }
     }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(10)]
+    [InlineData(27)]
+    [InlineData(31)]
+    public void AllWordsGeneratesFromFullEnglishDictionary(int length)
+    {
+        var options = new PasswordOptions
+        {
+            Style = WordStyles.AllWords,
+            Length = new Limits(length, length),
+            Words = new Limits(1, 1),
+            Uppercase = new Limits(1, 1),
+            MinimumLowercase = 0,
+            Numbers = default,
+            Specials = default,
+            Symbols = "",
+            Count = 20
+        };
+
+        foreach (string password in PasswordGenerator.Generate(options))
+        {
+            Assert.Equal(length, password.Length);
+            Assert.True(EnglishDictionary.Contains(password));
+            Assert.Empty(PasswordValidator.Validate(password, options));
+            if (length > EnglishDictionary.LongestWord)
+                Assert.NotEmpty(PasswordValidator.Validate(password, options with { Style = WordStyles.PopularWords }));
+        }
+    }
+
+    [Theory]
+    [InlineData(26)]
+    [InlineData(30)]
+    public void AllWordsRejectsUnavailableSingleWordLengths(int length)
+    {
+        var options = new PasswordOptions
+        {
+            Style = WordStyles.AllWords,
+            Length = new Limits(length, length),
+            Words = new Limits(1, 1),
+            Uppercase = new Limits(1, 1),
+            Numbers = default,
+            Specials = default
+        };
+        Assert.NotEmpty(OptionsValidator.Validate(options));
+    }
+
+    [Fact]
+    public void AllWordsRejectsNonDictionaryWords()
+    {
+        var options = new PasswordOptions
+        {
+            Style = WordStyles.AllWords,
+            Length = new Limits(5, 5),
+            Words = new Limits(1, 1),
+            Uppercase = new Limits(1, 1),
+            Numbers = default,
+            Specials = default
+        };
+        Assert.Empty(PasswordValidator.Validate("Apple", options));
+        Assert.NotEmpty(PasswordValidator.Validate("Qzxjq", options));
+    }
 }

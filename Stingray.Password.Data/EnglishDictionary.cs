@@ -13,11 +13,20 @@ public static class EnglishDictionary
         LoadPopularWords();
 
     private static readonly HashSet<string> KnownWords = LoadKnownWords();
+    private static readonly Dictionary<int, string[]> AllWords = KnownWords
+        .Where(word => word.Length > 0 && word.All(char.IsAsciiLetterLower))
+        .GroupBy(word => word.Length)
+        .ToDictionary(group => group.Key, group => group.ToArray());
 
     public static bool Contains(string word) => KnownWords.Contains(word);
 
     public static IReadOnlyList<string> OfLength(int length) =>
         PopularWords.GetValueOrDefault(length) ?? [];
+
+    public static IReadOnlyList<string> AllOfLength(int length) =>
+        AllWords.GetValueOrDefault(length) ?? [];
+
+    public static int LongestEnglishWord => AllWords.Keys.Max();
 
     private static Dictionary<int, string[]> LoadPopularWords()
     {

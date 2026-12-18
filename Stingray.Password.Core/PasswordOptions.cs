@@ -1,6 +1,6 @@
 namespace Stingray.Password.Core;
 
-public enum WordStyles { PopularWords, ReadableNonsense, Unreadable }
+public enum WordStyles { AllWords, PopularWords, ReadableNonsense, Unreadable }
 public enum Positions { Center, Left, Random, Right }
 
 public readonly record struct Limits(int Minimum, int Maximum)

@@ -55,7 +55,7 @@ public class PreferencesTests : IDisposable
             .Single(box => box.PasswordChar != default);
         checker.Text = "CheckerSecret";
         Button generate = first.GetVisualDescendants().OfType<Button>()
-            .Single(button => Equals(button.Content, "Generate passwords"));
+            .Single(button => Equals(button.Content, "Generate Passwords"));
         var command = Assert.IsAssignableFrom<IAsyncRelayCommand>(generate.Command);
         await command.ExecuteAsync(null);
         string[] generated = Output(first).Text!.Split(Environment.NewLine);
@@ -104,6 +104,26 @@ public class PreferencesTests : IDisposable
         third.Show();
         Assert.NotNull(Field(third, "23"));
         third.Close();
+    }
+
+    [AvaloniaFact]
+    public void AllWordsStyleIsAvailableAndRestored()
+    {
+        var first = new MainWindow(SettingsPath);
+        first.Show();
+        ComboBox style = first.GetVisualDescendants().OfType<ComboBox>().First();
+        Assert.Equal("All Words", ((string[])style.ItemsSource!)[(int)WordStyles.AllWords]);
+        style.SelectedIndex = (int)WordStyles.AllWords;
+        first.Close();
+
+        var second = new MainWindow(SettingsPath);
+        second.Show();
+        try
+        {
+            Assert.Equal((int)WordStyles.AllWords,
+                second.GetVisualDescendants().OfType<ComboBox>().First().SelectedIndex);
+        }
+        finally { second.Close(); }
     }
 
     [AvaloniaFact]

@@ -28,7 +28,7 @@ public static class PasswordGenerator
 
     private static string GenerateOne(PasswordOptions options, GenerationPlan plan)
     {
-        int letters = plan.Letters.Pick();
+        int letters = plan.PickLetters(options.Style);
         int minimum = options.Length.Minimum - letters;
         int maximum = options.Length.Maximum - letters;
         int numbers = options.Numbers.Intersect(minimum - options.AvailableSpecials.Maximum,

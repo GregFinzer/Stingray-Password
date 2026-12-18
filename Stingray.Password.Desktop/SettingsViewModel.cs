@@ -8,7 +8,7 @@ internal sealed partial class SettingsViewModel(PasswordOptions options) : Obser
 {
     public SettingsViewModel() : this(new PasswordOptions()) { }
 
-    public string[] Styles { get; } = ["Popular Words", "Readable Nonsense", "Unreadable"];
+    public string[] Styles { get; } = ["All Words", "Popular Words", "Readable Nonsense", "Unreadable"];
     public Positions[] PositionsList { get; } = Enum.GetValues<Positions>();
 
     [ObservableProperty]

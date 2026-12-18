@@ -31,11 +31,25 @@ internal static class LetterGenerator
         for (int remaining = words - 1; remaining >= 0; remaining--)
         {
             int available = count - result.Length;
-            var lengths = new Limits(shortest, longest);
-            int length = lengths.Intersect(available - remaining * longest,
-                available - remaining * shortest).Pick();
-            string word = options.Style == WordStyles.PopularWords
-                ? Popular(length) : Nonsense(length);
+            int length;
+            if (options.Style == WordStyles.AllWords)
+            {
+                int[] lengths = EnglishWordLengths.Available
+                    .Where(value => EnglishWordLengths.CanMake(remaining, available - value)).ToArray();
+                length = lengths[RandomNumberGenerator.GetInt32(lengths.Length)];
+            }
+            else
+            {
+                var lengths = new Limits(shortest, longest);
+                length = lengths.Intersect(available - remaining * longest,
+                    available - remaining * shortest).Pick();
+            }
+            string word = options.Style switch
+            {
+                WordStyles.PopularWords => DictionaryWord(EnglishDictionary.OfLength(length)),
+                WordStyles.AllWords => DictionaryWord(EnglishDictionary.AllOfLength(length)),
+                _ => Nonsense(length)
+            };
             result.Append(char.ToUpperInvariant(word[0])).Append(word.AsSpan(1));
         }
 
@@ -56,11 +70,8 @@ internal static class LetterGenerator
         return new string(letters);
     }
 
-    private static string Popular(int length)
-    {
-        IReadOnlyList<string> words = EnglishDictionary.OfLength(length);
-        return words[RandomNumberGenerator.GetInt32(words.Count)];
-    }
+    private static string DictionaryWord(IReadOnlyList<string> words) =>
+        words[RandomNumberGenerator.GetInt32(words.Count)];
 
     internal static bool IsPronounceable(string word)
     {

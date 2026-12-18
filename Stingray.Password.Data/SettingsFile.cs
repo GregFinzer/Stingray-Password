@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Stingray.Password.Data;
 
-public sealed class SettingsFile<T>(string path) where T : class, new()
+public sealed class SettingsFile<T>(string path, Action<Exception>? onError = null) where T : class, new()
 {
     private static readonly JsonSerializerOptions Format = new()
     {
@@ -26,7 +26,7 @@ public sealed class SettingsFile<T>(string path) where T : class, new()
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
-            Console.Error.WriteLine(error);
+            Report(error);
             return (new T(), true);
         }
     }
@@ -42,8 +42,14 @@ public sealed class SettingsFile<T>(string path) where T : class, new()
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine(error);
+            Report(error);
         }
+    }
+
+    private void Report(Exception error)
+    {
+        if (onError != null) onError(error);
+        else Console.Error.WriteLine(error);
     }
 
     private void WriteFile(T settings, string temporary)

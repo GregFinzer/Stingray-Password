@@ -29,7 +29,7 @@ public class WindowTests
         try
         {
             IEnumerable<Control> controls = window.GetVisualDescendants().OfType<Control>();
-            Button generate = FindButton(controls, "Generate passwords");
+            Button generate = FindButton(controls, "Generate Passwords");
             var command = Assert.IsAssignableFrom<IAsyncRelayCommand>(generate.Command);
             await command.ExecuteAsync(null);
             TextBox output = controls.OfType<TextBox>().Single(box => box.IsReadOnly);
@@ -53,7 +53,7 @@ public class WindowTests
             IEnumerable<Control> controls = window.GetVisualDescendants().OfType<Control>();
             TextBox length = controls.OfType<TextBox>().Single(box => box.Text == "15");
             length.Text = "not a number";
-            Button generate = FindButton(controls, "Generate passwords");
+            Button generate = FindButton(controls, "Generate Passwords");
             var command = Assert.IsAssignableFrom<IAsyncRelayCommand>(generate.Command);
             await command.ExecuteAsync(null);
             Assert.Contains(controls.OfType<TextBlock>(),

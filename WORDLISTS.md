@@ -9,6 +9,6 @@ hyphenated entries and three additional entries were removed. This leaves
 
 English.gz is [dwyl/english-words](https://github.com/dwyl/english-words),
 words_alpha.txt, under [the Unlicense](https://github.com/dwyl/english-words/blob/master/LICENSE.md).
-Line endings were normalized to LF and the list was gzip compressed. This list
-is only used to reject known English words in Readable Nonsense. It is never
-sampled for Popular Words.
+Line endings were normalized to LF and the list was gzip compressed. All Words
+samples this list together with the Popular Words list. Readable Nonsense
+uses it to reject known English words. Popular Words samples only Popular.txt.

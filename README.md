@@ -1,17 +1,28 @@
 # Stingray Password
 
+## Pipeline Indicators
 [![Pull Request](https://github.com/GregFinzer/Stingray-Password/actions/workflows/pull-request.yml/badge.svg?event=pull_request)](https://github.com/GregFinzer/Stingray-Password/actions/workflows/pull-request.yml)
 [![Merge](https://github.com/GregFinzer/Stingray-Password/actions/workflows/merge.yml/badge.svg?event=pull_request)](https://github.com/GregFinzer/Stingray-Password/actions/workflows/merge.yml)
 
+## Description
 A local password generator and checker built with Avalonia, MVVM and .NET 10.
 Choose a style and inclusive ranges, then select **Generate passwords**.
 Use **Check** to test a masked password against the current settings. Passing
 the checks means the password matches the policy. The checker does not
 estimate strength or look for compromised passwords.
 
-Use **Dark mode** to switch between the dark theme and Office 2007 Blue.
+Use **Dark mode** to switch between the dark theme and light.
 Closing the window saves the theme and valid generator options for the
 next launch. Generated passwords and checker input stay out of the file.
+
+## Screenshot
+![Stingray Password Screenshot](Documentation/Images/StingrayPasswordScreenshot.png)
+
+## Notice
+* This is an AI generated project that has been prompted with architect level coding guidelines.
+* XUnit tests have been written to verify the functionality
+* An automated security audit has been performed.
+* Manual QA has been performed.
 
 ## Documentation
 
